@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="350" viewBox="0 0 760 350">
+  <style>
+    .bg { fill: #FAFAFA; stroke: #E5E5E5; }
+    .card { fill: #FFFFFF; stroke: #E5E5E5; }
+    .rule { stroke: #E5E5E5; }
+    .track { fill: #EDEDED; }
+    .bar-tray { fill: #171717; }
+    .bar-active { fill: #404040; }
+    .bar-web { fill: #B3B3B3; }
+    .title { fill: #171717; }
+    .text-strong { fill: #171717; }
+    .text-muted { fill: #737373; }
+    .text-mid { fill: #525252; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #141414; stroke: #262626; }
+      .card { fill: #0A0A0A; stroke: #262626; }
+      .rule { stroke: #262626; }
+      .track { fill: #262626; }
+      .bar-tray { fill: #FFFFFF; }
+      .bar-active { fill: #D4D4D4; }
+      .bar-web { fill: #525252; }
+      .title { fill: #E5E5E5; }
+      .text-strong { fill: #E5E5E5; }
+      .text-muted { fill: #A3A3A3; }
+      .text-mid { fill: #A3A3A3; }
+    }
+    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  </style>
+
+  <rect class="bg" x="0.5" y="0.5" width="759" height="349" rx="8"/>
+
+  <text class="title" x="28" y="36" font-size="16" font-weight="700">Wisp vs. WhatsApp Web — Live Windows Footprint</text>
+  <text class="text-muted" x="28" y="56" font-size="12">Same Windows 11 x64 machine (8 logical cores) · Measured via Windows Performance Counters</text>
+
+  <line class="rule" x1="28" y1="74" x2="732" y2="74"/>
+
+  <text class="text-muted" x="28" y="98" font-size="11" font-weight="700" letter-spacing="0.06em">PRIVATE WORKING SET RAM</text>
+  <text class="text-strong" x="732" y="98" text-anchor="end" font-size="12" font-weight="600">10.9x less RAM active · 174x less in tray</text>
+
+  <!-- Bar 1: Wisp Tray (3.0 MB / 523.8 MB) -->
+  <text class="text-strong" x="28" y="128" font-size="13" font-weight="500">Wisp (Tray Idle)</text>
+  <rect class="track" x="225" y="113" width="420" height="22" rx="4"/>
+  <rect class="bar-tray" x="225" y="113" width="6" height="22" rx="3"/>
+  <text class="text-strong" x="657" y="129" font-size="13" font-weight="700">3.0 MB</text>
+
+  <!-- Bar 2: Wisp Active (48.1 MB / 523.8 MB = ~39px) -->
+  <text class="text-strong" x="28" y="162" font-size="13" font-weight="500">Wisp (Active Window)</text>
+  <rect class="track" x="225" y="147" width="420" height="22" rx="4"/>
+  <rect class="bar-active" x="225" y="147" width="39" height="22" rx="4"/>
+  <text class="text-strong" x="657" y="163" font-size="13" font-weight="700">48.1 MB</text>
+
+  <!-- Bar 3: WhatsApp Web (523.8 MB) -->
+  <text class="text-mid" x="28" y="196" font-size="13">WhatsApp Web (1 Tab)</text>
+  <rect class="track" x="225" y="181" width="420" height="22" rx="4"/>
+  <rect class="bar-web" x="225" y="181" width="420" height="22" rx="4"/>
+  <text class="text-mid" x="657" y="197" font-size="13" font-weight="600">523.8 MB</text>
+
+  <line class="rule" x1="28" y1="224" x2="732" y2="224"/>
+
+  <!-- Stat Grid -->
+  <rect class="card" x="28" y="242" width="340" height="84" rx="6"/>
+  <text class="text-strong" x="44" y="265" font-size="13" font-weight="700">Wisp (wisp.exe)</text>
+  <text class="text-mid" x="44" y="287" font-size="12">0% idle CPU · 25 threads · 0 web workers</text>
+  <text class="text-muted" x="44" y="307" font-size="12">73.2 MB total Working Set active (8.6 MB in tray)</text>
+
+  <rect class="card" x="392" y="242" width="340" height="84" rx="6"/>
+  <text class="text-mid" x="408" y="265" font-size="13" font-weight="700">WhatsApp Web (1 Browser Tab)</text>
+  <text class="text-mid" x="408" y="287" font-size="12">32 threads · 9 dedicated workers (131s+ CPU)</text>
+  <text class="text-muted" x="408" y="307" font-size="12">617.6 MB total Working Set (excludes main/GPU)</text>
+</svg>
