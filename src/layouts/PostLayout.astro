@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import Gallery, { type GalleryItem } from '../components/Gallery.astro';
 
 interface Props {
   title: string;
@@ -7,21 +8,22 @@ interface Props {
   tags?: string[];
   description?: string;
   image?: string;
+  gallery?: GalleryItem[];
   url?: string;
   category?: 'personal' | 'work';
 }
 
-const { title, date, tags = [], description, image, url, category = 'work' } = Astro.props;
+const { title, date, tags = [], description, image, gallery = [], url, category = 'work' } = Astro.props;
 ---
 
 <BaseLayout title={title} description={description}>
   <article class="mx-auto max-w-[80ch] px-6 py-16">
     {image && (
-      <img src={image} alt={title} class="w-full h-auto rounded-lg mb-8" />
+      <img src={image} alt={title} class="w-full h-auto rounded-lg mb-8 cursor-zoom-in" data-lightbox-inline />
     )}
     <header class="mb-8">
       <h1 class="text-4xl font-bold text-primary mb-2">{title}</h1>
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-3">
         <time class="text-sm text-secondary">{date}</time>
         <span class:list={[
           "text-xs font-medium px-2 py-0.5 rounded-full",
@@ -35,8 +37,126 @@ const { title, date, tags = [], description, image, url, category = 'work' } = A
         )}
       </div>
     </header>
-    <div class="text-base leading-[1.7] text-primary space-y-4 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-primary [&_h2]:pt-4 [&_h2]:pb-1 [&_h3]:font-medium [&_h3]:text-primary [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1 [&_li]:text-primary [&_a]:text-primary [&_a]:hover:text-interactive [&_a]:transition-colors [&_a]:underline [&_a]:underline-offset-2 [&_a]:decoration-border [&_p]:text-secondary">
+    <div id="article-content" class="text-base leading-[1.7] text-primary space-y-4 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-primary [&_h2]:pt-4 [&_h2]:pb-1 [&_h3]:font-medium [&_h3]:text-primary [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1 [&_li]:text-primary [&_a]:text-primary [&_a]:hover:text-interactive [&_a]:transition-colors [&_a]:underline [&_a]:underline-offset-2 [&_a]:decoration-border [&_p]:text-secondary [&_img]:rounded-lg [&_img]:w-full [&_img]:h-auto [&_img]:cursor-zoom-in [&_pre]:rounded-lg [&_pre]:border [&_pre]:border-border [&_pre]:p-4 [&_pre]:overflow-x-auto [&_pre]:text-sm">
       <slot />
     </div>
+    <Gallery items={gallery} />
   </article>
+
+  <div
+    id="lightbox"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-bg/95 p-4 sm:p-8"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Image preview"
+  >
+    <div class="relative flex max-h-full w-full max-w-4xl flex-col gap-3">
+      <div class="flex items-center justify-between gap-4 text-sm text-secondary">
+        <span id="lightbox-counter"></span>
+        <div class="flex items-center gap-4">
+          <button id="lightbox-prev" type="button" class="hidden text-secondary hover:text-primary transition-colors cursor-pointer bg-transparent border-none p-0">← Prev</button>
+          <button id="lightbox-next" type="button" class="hidden text-secondary hover:text-primary transition-colors cursor-pointer bg-transparent border-none p-0">Next →</button>
+          <button id="lightbox-close" type="button" class="text-secondary hover:text-primary transition-colors cursor-pointer bg-transparent border-none p-0" aria-label="Close preview">Close (Esc)</button>
+        </div>
+      </div>
+      <div class="flex items-center justify-center overflow-hidden rounded-lg border border-border bg-bg">
+        <img id="lightbox-img" src="" alt="" class="max-h-[78vh] w-auto max-w-full object-contain" />
+      </div>
+      <p id="lightbox-caption" class="text-sm text-secondary text-center"></p>
+    </div>
+  </div>
 </BaseLayout>
+
+<script>
+  interface LightboxEntry {
+    src: string;
+    alt: string;
+    caption: string;
+  }
+
+  const overlay = document.getElementById('lightbox');
+  const imgEl = document.getElementById('lightbox-img') as HTMLImageElement | null;
+  const captionEl = document.getElementById('lightbox-caption');
+  const counterEl = document.getElementById('lightbox-counter');
+  const prevBtn = document.getElementById('lightbox-prev');
+  const nextBtn = document.getElementById('lightbox-next');
+  const closeBtn = document.getElementById('lightbox-close');
+
+  const triggers = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-lightbox-src], [data-lightbox-inline], #article-content img')
+  );
+
+  const entries: LightboxEntry[] = triggers.map((el) => {
+    if (el.dataset.lightboxSrc) {
+      return {
+        src: el.dataset.lightboxSrc,
+        alt: el.dataset.lightboxAlt ?? '',
+        caption: el.dataset.lightboxCaption || el.dataset.lightboxAlt || '',
+      };
+    }
+    const image = el as HTMLImageElement;
+    return {
+      src: image.currentSrc || image.src,
+      alt: image.alt ?? '',
+      caption: image.alt ?? '',
+    };
+  });
+
+  let activeIndex = -1;
+
+  function renderLightbox() {
+    if (!overlay || !imgEl || activeIndex < 0 || activeIndex >= entries.length) return;
+    const item = entries[activeIndex];
+    imgEl.src = item.src;
+    imgEl.alt = item.alt;
+    if (captionEl) captionEl.textContent = item.caption;
+    if (counterEl) {
+      counterEl.textContent = entries.length > 1 ? `${activeIndex + 1} / ${entries.length}` : '';
+    }
+    const multi = entries.length > 1;
+    prevBtn?.classList.toggle('hidden', !multi);
+    nextBtn?.classList.toggle('hidden', !multi);
+  }
+
+  function openLightbox(index: number) {
+    if (!overlay) return;
+    activeIndex = index;
+    renderLightbox();
+    overlay.classList.remove('hidden');
+    overlay.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    if (!overlay) return;
+    overlay.classList.add('hidden');
+    overlay.classList.remove('flex');
+    document.body.style.overflow = '';
+    activeIndex = -1;
+  }
+
+  function stepLightbox(delta: number) {
+    if (entries.length < 2 || activeIndex < 0) return;
+    activeIndex = (activeIndex + delta + entries.length) % entries.length;
+    renderLightbox();
+  }
+
+  triggers.forEach((el, idx) => {
+    el.addEventListener('click', () => openLightbox(idx));
+  });
+
+  closeBtn?.addEventListener('click', closeLightbox);
+  prevBtn?.addEventListener('click', () => stepLightbox(-1));
+  nextBtn?.addEventListener('click', () => stepLightbox(1));
+
+  overlay?.addEventListener('click', (e) => {
+    if (e.target === overlay) closeLightbox();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (activeIndex < 0) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') stepLightbox(-1);
+    else if (e.key === 'ArrowRight') stepLightbox(1);
+  });
+</script>

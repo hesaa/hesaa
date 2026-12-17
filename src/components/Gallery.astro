@@ -1,0 +1,46 @@
+---
+export interface GalleryItem {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+interface Props {
+  items: GalleryItem[];
+}
+
+const { items } = Astro.props;
+const colsClass = items.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2';
+---
+
+{items.length > 0 && (
+  <section class="pt-6" aria-label="Image gallery">
+    <h2 class="text-xl font-semibold text-primary pb-3">Gallery</h2>
+    <div class:list={['grid grid-cols-1 gap-4', colsClass]}>
+      {items.map((item) => (
+        <figure class="m-0">
+          <button
+            type="button"
+            class="group block w-full overflow-hidden rounded-lg border border-border bg-bg p-0 text-left cursor-zoom-in transition-colors hover:border-secondary"
+            data-lightbox-src={item.src}
+            data-lightbox-alt={item.alt}
+            data-lightbox-caption={item.caption ?? ''}
+            aria-label={`Preview ${item.alt}`}
+          >
+            <img
+              src={item.src}
+              alt={item.alt}
+              loading="lazy"
+              class="block w-full aspect-video object-cover transition-transform duration-200 group-hover:scale-[1.01]"
+            />
+          </button>
+          {item.caption && (
+            <figcaption class="mt-2 text-xs text-secondary leading-normal">
+              {item.caption}
+            </figcaption>
+          )}
+        </figure>
+      ))}
+    </div>
+  </section>
+)}
